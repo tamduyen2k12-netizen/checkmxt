@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="/static/manifest.webmanifest">
+    <script src="/static/js/site-enhancements.js" defer></script>
+    <title>Đang Bảo Trì</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --background: #0b0f14;
+            --panel: #161a1f;
+            --border: rgba(255, 255, 255, 0.1);
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --accent: #a78bfa;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            background: var(--background);
+            color: var(--text);
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .maintenance-panel {
+            width: min(100%, 520px);
+            padding: 48px 32px;
+            text-align: center;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+        }
+
+        .icon {
+            width: 72px;
+            height: 72px;
+            margin: 0 auto 24px;
+            display: grid;
+            place-items: center;
+            border: 1px solid rgba(167, 139, 250, 0.35);
+            border-radius: 50%;
+            color: var(--accent);
+            font-size: 34px;
+        }
+
+        h1 { margin: 0 0 12px; font-size: clamp(2rem, 7vw, 3rem); }
+        p { margin: 0; color: var(--muted); font-size: 1rem; line-height: 1.7; }
+    </style>
+</head>
+<body>
+    <main class="maintenance-panel" role="status" aria-live="polite" data-maintenance-end="{{ maintenance_end or '' }}">
+        <div class="icon" aria-hidden="true">!</div>
+        <h1>Đang Bảo Trì</h1>
+        <p>{{ maintenance_message or 'Hệ thống đang được bảo trì. Vui lòng quay lại sau.' }}</p>
+        {% if maintenance_end %}<p id="maintenance-countdown" style="margin-top: 12px; color: #fbbf24;"></p>{% endif %}
+    </main>
+    {% if maintenance_end %}
+    <script>
+        const endAt = new Date('{{ maintenance_end|e }}').getTime();
+        const countdown = document.getElementById('maintenance-countdown');
+        function updateCountdown() {
+            const remaining = Math.max(0, endAt - Date.now());
+            const totalSeconds = Math.floor(remaining / 1000);
+            countdown.textContent = remaining ? `Dự kiến hoạt động lại sau ${Math.floor(totalSeconds / 3600)} giờ ${Math.floor(totalSeconds % 3600 / 60)} phút` : 'Đang cập nhật hệ thống...';
+        }
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+    </script>
+    {% endif %}
+    <script>
+        setInterval(async () => {
+            try {
+                const response = await fetch('/api/health', {cache: 'no-store'});
+                const data = await response.json();
+                if (!data.maintenance) window.location.reload();
+            } catch (error) { return; }
+        }, 30000);
+    </script>
+</body>
+</html>

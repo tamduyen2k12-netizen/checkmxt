@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="manifest" href="/static/manifest.webmanifest">
+    <script src="/static/js/site-enhancements.js" defer></script>
+    <title>Trạng thái hệ thống</title>
+    <style>
+        body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #070a10; color: #eef0f8; font-family: 'Segoe UI', sans-serif; }
+        main { width: min(100%, 560px); padding: 32px; background: #111827; border: 1px solid #263244; border-radius: 14px; }
+        h1 { margin-top: 0; }
+        .status { display: flex; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid #263244; }
+        .ok { color: #4ade80; } .warn { color: #fbbf24; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Trạng thái hệ thống</h1>
+        <div class="status"><span>Dịch vụ</span><strong id="service" class="ok">Đang kiểm tra...</strong></div>
+        <div class="status"><span>Thời gian hoạt động</span><strong id="uptime">...</strong></div>
+        <div class="status"><span>Lỗi máy chủ</span><strong id="errors">...</strong></div>
+        <div class="status"><span>Phản hồi API trung bình</span><strong id="latency">...</strong></div>
+        <div class="status"><span>Request đáng ngờ</span><strong id="suspicious">...</strong></div>
+        <div class="status"><span>CPU</span><strong id="cpu">...</strong></div>
+        <div class="status"><span>RAM</span><strong id="memory">...</strong></div>
+        <div class="status"><span>Ổ đĩa</span><strong id="disk">...</strong></div>
+        <div class="status"><span>Firebase</span><strong id="firebase">...</strong></div>
+        <div class="status"><span>Bảo trì</span><strong id="maintenance">...</strong></div>
+    </main>
+    <script>
+        async function loadStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+                const service = document.getElementById('service');
+                service.textContent = data.status === 'online' ? 'Đang hoạt động' : 'Có cảnh báo';
+                service.className = data.status === 'online' ? 'ok' : 'warn';
+                const minutes = Math.floor(data.uptime_seconds / 60);
+                document.getElementById('uptime').textContent = `${minutes} phút`;
+                document.getElementById('errors').textContent = data.api_errors;
+                document.getElementById('latency').textContent = `${data.average_response_ms} ms`;
+                document.getElementById('suspicious').textContent = data.suspicious_requests;
+                document.getElementById('cpu').textContent = `${data.cpu_percent}%`;
+                document.getElementById('memory').textContent = `${data.memory_percent}%`;
+                document.getElementById('disk').textContent = `${data.disk_percent}%`;
+                document.getElementById('firebase').textContent = data.firebase === 'online' ? 'Đang hoạt động' : 'Mất kết nối';
+                document.getElementById('firebase').className = data.firebase === 'online' ? 'ok' : 'warn';
+                document.getElementById('maintenance').textContent = data.maintenance ? 'Đang bật' : 'Đang tắt';
+            } catch (error) {
+                document.getElementById('service').textContent = 'Không thể kết nối';
+                document.getElementById('service').className = 'warn';
+            }
+        }
+        loadStatus();
+        setInterval(loadStatus, 30000);
+    </script>
+</body>
+</html>

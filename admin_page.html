@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title }} | Admin</title>
+    <style>
+         :root {
+            --bg: #090d14;
+            --panel: #141b26;
+            --border: #293548;
+            --text: #e5edf7;
+            --muted: #9aa9bc;
+            --accent: #a78bfa;
+            --good: #4ade80;
+            --warn: #fbbf24;
+        }
+        
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 24px;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', sans-serif;
+        }
+        
+        header {
+            max-width: 1180px;
+            margin: 0 auto 24px;
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            align-items: center;
+        }
+        
+        h1 {
+            margin: 0;
+            font-size: clamp(1.5rem, 4vw, 2.2rem);
+        }
+        
+        a,
+        button {
+            color: inherit;
+        }
+        
+        .back {
+            color: var(--accent);
+            text-decoration: none;
+        }
+        
+        .grid {
+            max-width: 1180px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+        }
+        
+        .card {
+            padding: 20px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: auto;
+        }
+        
+        .metric {
+            font-size: 2rem;
+            color: var(--accent);
+            font-weight: 700;
+        }
+        
+        .muted {
+            color: var(--muted);
+        }
+        
+        .ok {
+            color: var(--good);
+        }
+        
+        .warn {
+            color: var(--warn);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            min-width: 500px;
+        }
+        
+        th,
+        td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        pre {
+            white-space: pre-wrap;
+            word-break: break-word;
+            max-height: 520px;
+            overflow: auto;
+        }
+        
+        @media (max-width: 600px) {
+            body {
+                padding: 14px;
+            }
+            header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+            .card {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>{{ title }}</h1><a class="back" href="/dashboard">← Dashboard</a></header>
+    <main class="grid">
+        {% if page_type in ('status', 'monitoring', 'realtime') %}
+        <section class="card">
+            <div class="muted">Dịch vụ</div>
+            <div class="metric">{{ 'Online' if data.api_times is not none else 'Unknown' }}</div>
+        </section>
+        <section class="card">
+            <div class="muted">API errors</div>
+            <div class="metric">{{ data.api_times|length }}</div>
+        </section>
+        <section class="card">
+            <div class="muted">CPU / RAM</div>
+            <div class="metric" id="resource-metric">Đang tải...</div>
+        </section>
+        <section class="card">
+            <div class="muted">Firebase</div>
+            <div class="metric" id="firebase-metric">Đang kiểm tra...</div>
+        </section>
+        {% elif page_type == 'api_latency' %}
+        <section class="card" style="grid-column: 1/-1">
+            <table>
+                <tr>
+                    <th>Thời điểm</th>
+                    <th>Method</th>
+                    <th>Endpoint</th>
+                    <th>ms</th>
+                </tr>{% for item in data.api_times|reverse %}
+                <tr>
+                    <td>{{ item.timestamp }}</td>
+                    <td>{{ item.method }}</td>
+                    <td>{{ item.path }}</td>
+                    <td>{{ item.duration_ms }}</td>
+                </tr>{% else %}
+                <tr>
+                    <td colspan="4" class="muted">Chưa có dữ liệu</td>
+                </tr>{% endfor %}</table>
+        </section>
+        {% elif page_type == 'api_errors' %}
+        <section class="card" style="grid-column: 1/-1">
+            <div class="table-tools">
+                <input id="api-error-filter" type="search" placeholder="Lọc endpoint" oninput="filterApiErrors()">
+                <select id="api-error-status" onchange="filterApiErrors()"><option value="">Tất cả lỗi</option><option value="4xx">4xx</option><option value="5xx">5xx</option></select>
+            </div>
+            <div id="error-chart" style="display:flex;gap:12px;margin:12px 0"></div>
+            <table id="api-error-table">
+                <tr>
+                    <th>Thời điểm</th>
+                    <th>Method</th>
+                    <th>Endpoint</th>
+                    <th>Status</th>
+                    <th>ms</th>
+                    <th>Chi tiết</th>
+                </tr>{% for item in data.api_errors %}
+                <tr>
+                    <td>{{ item.timestamp }}</td>
+                    <td>{{ item.method }}</td>
+                    <td>{{ item.path }}</td>
+                    <td class="warn">{{ item.status_code }}</td>
+                    <td>{{ item.duration_ms }}</td>
+                    <td><button onclick="showApiError('{{ item.request_id }}')">Xem</button></td>
+                </tr>{% else %}
+                <tr>
+                    <td colspan="6" class="muted">Chưa có API lỗi</td>
+                </tr>{% endfor %}</table>
+        </section>
+        {% elif page_type == 'suspicious_ips' %}
+        <section class="card" style="grid-column: 1/-1">
+            <table>
+                <tr>
+                    <th>IP</th>
+                    <th>Số lần</th>
+                    <th>Lần cuối</th>
+                    <th>Lý do</th>
+                </tr>{% for item in data.suspicious_ips|reverse %}
+                <tr>
+                    <td>{{ item.ip }}</td>
+                    <td class="warn">{{ item.count if item.count is defined else 1 }}</td>
+                    <td>{{ item.last_seen if item.last_seen is defined else item.at }}</td>
+                    <td>{{ item.reasons|join(', ') if item.reasons is defined else item.reason }}</td>
+                </tr>{% else %}
+                <tr>
+                    <td colspan="4" class="muted">Chưa có IP đáng ngờ</td>
+                </tr>{% endfor %}</table>
+        </section>
+        {% elif page_type == 'failed_logins' %}
+        <section class="card" style="grid-column: 1/-1">
+            <table>
+                <tr>
+                    <th>Thời điểm</th>
+                    <th>Tài khoản</th>
+                    <th>IP</th>
+                    <th>Lý do</th>
+                </tr>{% for item in data.login_failures %}
+                <tr>
+                    <td>{{ item.at }}</td>
+                    <td>{{ item.username }}</td>
+                    <td class="warn">{{ item.ip }}</td>
+                    <td>{{ item.reason or 'Sai thông tin đăng nhập' }}</td>
+                </tr>{% else %}
+                <tr>
+                    <td colspan="4" class="muted">Chưa có đăng nhập thất bại</td>
+                </tr>{% endfor %}</table>
+        </section>
+        {% elif page_type == 'locked_users' %}
+        <section class="card" style="grid-column: 1/-1">
+            <table>
+                <tr>
+                    <th>User</th>
+                    <th>Email</th>
+                    <th>Trạng thái</th>
+                </tr>{% for name, user in data.locked_users.items() %}
+                <tr>
+                    <td>{{ name }}</td>
+                    <td>{{ user.email }}</td>
+                    <td class="warn">Đã khóa</td>
+                </tr>{% else %}
+                <tr>
+                    <td colspan="3" class="muted">Không có user bị khóa</td>
+                </tr>{% endfor %}</table>
+        </section>
+        {% elif page_type == 'expired_keys' %}
+        <section class="card" style="grid-column: 1/-1">
+            <table>
+                <tr>
+                    <th>Key</th>
+                    <th>Hết hạn</th>
+                    <th>Trạng thái</th>
+                </tr>{% for code, key in data.expired_keys.items() %}
+                <tr>
+                    <td>{{ code }}</td>
+                    <td>{{ key.expiry }}</td>
+                    <td class="warn">Hết hạn</td>
+                </tr>{% else %}
+                <tr>
+                    <td colspan="3" class="muted">Không có key hết hạn</td>
+                </tr>{% endfor %}</table>
+        </section>
+        {% elif page_type == 'backups' %}
+        <section class="card" style="grid-column: 1/-1">
+            <ul>{% for item in data.backups %}
+                <li>{{ item }}</li>{% else %}
+                <li class="muted">Chưa có backup</li>{% endfor %}</ul>
+            <p class="muted">Tạo backup từ Dashboard để lưu phiên bản mới.</p>
+        </section>
+        {% elif page_type == 'restore' %}
+        <section class="card" style="grid-column: 1/-1">
+            <p>Khôi phục dữ liệu là thao tác chỉ dành cho Super Admin.</p><a class="back" href="/dashboard">Mở công cụ khôi phục trong Dashboard</a></section>
+        {% elif page_type == 'revenue' %}
+        <section class="card">
+            <div class="muted">Hôm nay</div>
+            <div class="metric">{{ data.revenue.today }}</div>
+        </section>
+        <section class="card">
+            <div class="muted">Tháng này</div>
+            <div class="metric">{{ data.revenue.month }}</div>
+        </section>
+        <section class="card">
+            <div class="muted">Tổng cộng</div>
+            <div class="metric">{{ data.revenue.total }}</div>
+        </section>
+        {% elif page_type == 'tasks' %}
+        <section class="card" style="grid-column: 1/-1"><pre>{{ data.tasks|tojson(indent=2) }}</pre></section>
+        {% elif page_type == 'settings' %}
+        <section class="card" style="grid-column: 1/-1"><pre>{{ data.settings|tojson(indent=2) }}</pre></section>
+        {% elif page_type == 'config' %}
+        <section class="card" style="grid-column: 1/-1"><pre>{{ data.config|tojson(indent=2) }}</pre></section>
+        {% elif page_type == 'env_check' %}
+        <section class="card" style="grid-column: 1/-1">
+            <table>
+                <tr>
+                    <th>Biến</th>
+                    <th>Trạng thái</th>
+                </tr>{% for name, configured in data.env_check.items() %}
+                <tr>
+                    <td>{{ name }}</td>
+                    <td class="{{ 'ok' if configured else 'warn' }}">{{ 'Đã cấu hình' if configured else 'Chưa cấu hình' }}</td>
+                </tr>{% endfor %}</table>
+            <p class="muted">Giá trị bí mật không được hiển thị.</p>
+        </section>
+        {% elif page_type == 'feature_flags' %}
+        <section class="card" style="grid-column: 1/-1"><pre>{{ data.feature_flags|tojson(indent=2) }}</pre></section>
+        {% elif page_type == 'integrations' %}
+        <section class="card" style="grid-column: 1/-1">
+            <table>
+                <tr>
+                    <th>Tích hợp</th>
+                    <th>Trạng thái</th>
+                </tr>{% for name, configured in data.integrations.items() %}
+                <tr>
+                    <td>{{ name }}</td>
+                    <td class="{{ 'ok' if configured else 'warn' }}">{{ 'Sẵn sàng' if configured else 'Chưa cấu hình' }}</td>
+                </tr>{% endfor %}</table>
+        </section>
+        {% elif page_type == 'audit_log' %}
+        <section class="card" style="grid-column: 1/-1">
+            <table>
+                <tr>
+                    <th>Thời gian</th>
+                    <th>User</th>
+                    <th>Action</th>
+                    <th>Endpoint</th>
+                </tr>{% for item in data.audit_log|reverse %}
+                <tr>
+                    <td>{{ item.timestamp }}</td>
+                    <td>{{ item.username or 'guest' }}</td>
+                    <td>{{ item.action or 'request' }}</td>
+                    <td>{{ item.method }} {{ item.path }}</td>
+                </tr>{% else %}
+                <tr>
+                    <td colspan="4" class="muted">Chưa có log</td>
+                </tr>{% endfor %}</table>
+        </section>
+        {% elif page_type == 'changelog' %}
+        <section class="card" style="grid-column: 1/-1"><pre>{{ data.changelog|tojson(indent=2) }}</pre></section>
+        {% elif page_type == 'maintenance_whitelist' %}
+        <section class="card" style="grid-column: 1/-1"><pre>{{ data.whitelist|tojson(indent=2) }}</pre></section>
+        {% elif page_type == 'versions' %}
+        <section class="card" style="grid-column: 1/-1"><pre>{{ data.versions|tojson(indent=2) }}</pre></section>
+        {% elif page_type == 'maintenance_history' or page_type == 'alerts' %}
+        <section class="card" style="grid-column: 1/-1"><pre>{{ (data.maintenance_history if page_type == 'maintenance_history' else data.alerts)|tojson(indent=2) }}</pre></section>
+        {% endif %}
+    </main>
+    {% if page_type in ('status', 'monitoring', 'realtime') %}
+    <script>
+        const resourceMetric = document.getElementById('resource-metric');
+        const firebaseMetric = document.getElementById('firebase-metric');
+        async function refreshMetrics() {
+            fetch('/api/status', {
+                cache: 'no-store'
+            }).then(response => response.json()).then(data => {
+                if (resourceMetric) resourceMetric.textContent = `${data.cpu_percent}% / ${data.memory_percent}%`;
+                if (firebaseMetric) firebaseMetric.textContent = data.firebase;
+            }).catch(() => {
+                document.getElementById('resource-metric').textContent = 'Unavailable';
+                document.getElementById('firebase-metric').textContent = 'Unavailable';
+            });
+        }
+        refreshMetrics();
+        setInterval(refreshMetrics, 5000);
+    </script>{% endif %} {% if page_type == 'api_errors' %}
+    <script>
+        function filterRows(tableId, query) {
+            const value = query.toLowerCase();
+            document.querySelectorAll(`#${tableId} tr`).forEach((row, index) => {
+                if (index) row.style.display = row.textContent.toLowerCase().includes(value) ? '' : 'none';
+            });
+        }
+
+        function filterApiErrors() {
+            const status = document.getElementById('api-error-status').value;
+            const query = document.getElementById('api-error-filter').value.toLowerCase();
+            document.querySelectorAll('#api-error-table tr').forEach((row, index) => {
+                if (index) row.style.display = (!status || new RegExp(status === '4xx' ? '^4' : '^5').test(row.cells[3].textContent.trim())) && row.textContent.toLowerCase().includes(query) ? '' : 'none';
+            });
+        }
+        async function showApiError(requestId) {
+            const response = await fetch(`/api/admin/api-errors/${encodeURIComponent(requestId)}`);
+            const data = await response.json();
+            const event = data.event || {};
+            alert(data.success ? `Request: ${event.request_id}\n${event.method} ${event.path}\nStatus: ${event.status_code}\nIP: ${event.ip}\nThời gian: ${event.timestamp}` : data.error);
+        }
+        const errorEvents = {
+            {
+                data.api_errors | tojson
+            }
+        };
+        const hourlyErrors = errorEvents.reduce((counts, item) => {
+            const hour = item.timestamp.slice(0, 13).replace('T', ' ') + ':00';
+            counts[hour] = (counts[hour] || 0) + 1;
+            return counts;
+        }, {});
+        const maxErrors = Math.max(...Object.values(hourlyErrors), 1);
+        document.getElementById('error-chart').innerHTML = Object.entries(hourlyErrors).slice(-12).map(([hour, count]) => `<div title="${hour}: ${count} lỗi" style="flex:1;min-width:34px;text-align:center"><div style="height:70px;display:flex;align-items:flex-end;justify-content:center"><span style="width:18px;height:${Math.max(4, count / maxErrors * 100)}%;background:#fbbf24;border-radius:3px 3px 0 0"></span></div><small style="font-size:10px;color:#9aa9bc">${hour.slice(11, 13)}h</small></div>`).join('') || '<span class="muted">Chưa có dữ liệu theo giờ</span>';
+        setInterval(() => window.location.reload(), 10000);
+    </script>{% endif %}
+</body>
+
+</html>

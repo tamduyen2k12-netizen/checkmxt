@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Free Fire Tools</title>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="manifest" href="/static/manifest.webmanifest">
+    <script src="/static/js/site-enhancements.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+         :root {
+            --primary: #8b5cf6;
+            --dark: #0b0f14;
+            --dark-card: #161a1f;
+            --dark-border: rgba(255, 255, 255, 0.08);
+            --text: #e2e8f0;
+            --text-muted: #94a3b8;
+        }
+        
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background: var(--dark);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+        }
+        /* Sidebar */
+        
+        .sidebar {
+            width: 260px;
+            height: 100vh;
+            background: var(--dark-card);
+            border-right: 1px solid var(--dark-border);
+            padding: 2rem 1rem;
+            position: fixed;
+            top: 0;
+            left: 0;
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+        
+        .sidebar h2 {
+            color: var(--primary);
+            margin-bottom: 3rem;
+            text-align: center;
+        }
+        
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 12px 1rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 10px;
+            margin-bottom: 0.5rem;
+            transition: 0.3s;
+        }
+        
+        .nav-link:hover,
+        .nav-link.active {
+            background: rgba(139, 92, 246, 0.1);
+            color: var(--primary);
+        }
+        /* Main Content */
+        
+        .main-content {
+            margin-left: 260px;
+            padding: 2rem;
+            width: 100%;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+        
+        .stat-card {
+            background: var(--dark-card);
+            padding: 1.5rem;
+            border-radius: 15px;
+            border: 1px solid var(--dark-border);
+        }
+        
+        .stat-card h3 {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-card p {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 0;
+        }
+        /* Tables */
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--dark-card);
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        
+        th,
+        td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--dark-border);
+        }
+        
+        th {
+            background: rgba(255, 255, 255, 0.02);
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        
+        .btn {
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: 0.3s;
+        }
+        
+        .btn-edit {
+            background: rgba(139, 92, 246, 0.2);
+            color: var(--primary);
+        }
+        
+        .btn-delete {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+        
+        .btn-add {
+            background: var(--primary);
+            color: white;
+            padding: 10px 20px;
+        }
+        
+        .badge {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        
+        .badge-pro {
+            background: #8b5cf6;
+            color: white;
+        }
+        
+        .badge-free {
+            background: #475569;
+            color: white;
+        }
+        /* Modal / Form */
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            background: #1e293b;
+            border: 1px solid var(--dark-border);
+            border-radius: 8px;
+            color: white;
+        }
+        
+        .table-tools {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 1rem;
+        }
+        
+        .table-tools input {
+            flex: 1;
+            padding: 10px;
+            background: #1e293b;
+            border: 1px solid var(--dark-border);
+            border-radius: 8px;
+            color: white;
+        }
+        
+        .admin-tools {
+            margin-top: 1rem;
+            display: grid;
+            gap: 0.5rem;
+        }
+        
+        .announcement-banner {
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 10px;
+            background: rgba(56, 189, 248, 0.1);
+            color: #7dd3fc;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-top: 1rem;
+        }
+        
+        .pagination button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        
+        @media (max-width: 760px) {
+            body {
+                display: block;
+            }
+            .sidebar {
+                width: auto;
+                height: auto;
+                max-height: 48vh;
+                padding: 1rem;
+                position: static;
+                overflow-y: auto;
+            }
+            .sidebar h2 {
+                margin: 0 0 1rem;
+            }
+            .nav-link {
+                display: inline-flex;
+                margin: 0 0.25rem 0.5rem 0;
+            }
+            .admin-tools {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .main-content {
+                margin-left: 0;
+                padding: 1rem;
+                overflow-x: auto;
+            }
+            table {
+                min-width: 680px;
+            }
+            .main-content>div:first-child {
+                margin-top: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sidebar">
+        <h2>Admin Panel</h2>
+        <a href="#" class="nav-link active" onclick="showTab('users')"><i class="fas fa-users"></i> Người dùng</a>
+        <a href="#" class="nav-link" onclick="showTab('keys')"><i class="fas fa-key"></i> Quản lý Key</a>
+        <a href="#" class="nav-link" style="margin-top: auto; color: #ef4444;" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a>
+        <div class="admin-tools">
+            <details style="grid-column: 1 / -1; color: var(--text-muted);">
+                <summary>Trang quản trị mở rộng</summary>
+                <div style="display: grid; gap: 0.4rem; margin-top: 0.5rem;">
+                    <a class="btn btn-edit" href="/admin/status">Trạng thái</a>
+                    <a class="btn btn-edit" href="/admin/maintenance-history">Lịch sử bảo trì</a>
+                    <a class="btn btn-edit" href="/admin/monitoring">Giám sát</a>
+                    <a class="btn btn-edit" href="/admin/api-latency">Độ trễ API</a>
+                    <a class="btn btn-edit" href="/admin/api-errors"><i class="fas fa-triangle-exclamation"></i> API đang lỗi</a>
+                    <a class="btn btn-edit" href="/admin/suspicious-ips"><i class="fas fa-user-shield"></i> IP đáng ngờ</a>
+                    <a class="btn btn-edit" href="/admin/failed-logins"><i class="fas fa-user-lock"></i> Login thất bại</a>
+                    <a class="btn btn-edit" href="/admin/alerts">Cảnh báo</a>
+                    <a class="btn btn-edit" href="/admin/backups">Backup</a>
+                    <a class="btn btn-edit" href="/admin/restore">Khôi phục</a>
+                    <a class="btn btn-edit" href="/admin/locked-users">User bị khóa</a>
+                    <a class="btn btn-edit" href="/admin/expired-keys">Key hết hạn</a>
+                    <a class="btn btn-edit" href="/admin/revenue">Doanh thu</a>
+                    <a class="btn btn-edit" href="/admin/tasks">Tác vụ</a>
+                    <a class="btn btn-edit" href="/admin/settings">Cài đặt</a>
+                    <a class="btn btn-edit" href="/admin/changelog">Changelog</a>
+                    <a class="btn btn-edit" href="/admin/maintenance-whitelist">Whitelist bảo trì</a>
+                    <a class="btn btn-edit" href="/admin/versions">Phiên bản</a>
+                    <a class="btn btn-edit" href="/admin/audit-log">Audit log</a>
+                    <a class="btn btn-edit" href="/admin/config">Cấu hình website</a>
+                    <a class="btn btn-edit" href="/admin/env-check">Kiểm tra môi trường</a>
+                    <a class="btn btn-edit" href="/admin/feature-flags">Feature flags</a>
+                    <a class="btn btn-edit" href="/admin/integrations">Tích hợp</a>
+                    <a class="btn btn-edit" href="/admin/realtime">Realtime</a>
+                </div>
+            </details>
+            <a class="btn btn-delete" href="/admin/api-errors"><i class="fas fa-triangle-exclamation"></i> Xem API đang lỗi</a>
+            <button class="btn btn-add" onclick="downloadAdminFile('/api/admin/backup')"><i class="fas fa-download"></i> Sao lưu dữ liệu</button>
+            <button class="btn btn-edit" onclick="downloadAdminFile('/api/admin/export')"><i class="fas fa-file-export"></i> Xuất dữ liệu</button>
+            <button class="btn btn-edit" onclick="showErrorLog()"><i class="fas fa-bug"></i> Xem nhật ký lỗi</button>
+            <button class="btn btn-edit" onclick="showHistory()"><i class="fas fa-history"></i> Lịch sử thao tác</button>
+            <button class="btn btn-edit" onclick="toggleMaintenance()"><i class="fas fa-wrench"></i> Bảo trì</button>
+            <button class="btn btn-edit" onclick="editSystemSettings()"><i class="fas fa-bullhorn"></i> Thông báo</button>
+            <button class="btn btn-edit" onclick="restoreBackup()"><i class="fas fa-upload"></i> Khôi phục</button>
+            <button class="btn btn-edit" onclick="showLoginHistory()"><i class="fas fa-user-clock"></i> Login log</button>
+            <button class="btn btn-edit" onclick="showMetrics()"><i class="fas fa-chart-line"></i> Metrics</button>
+            <button class="btn btn-edit" onclick="changeAdminPassword()"><i class="fas fa-key"></i> Đổi mật khẩu Admin</button>
+            <button class="btn btn-edit" onclick="revokeAdminSessions()"><i class="fas fa-sign-out-alt"></i> Đăng xuất mọi phiên</button>
+            <button class="btn btn-edit" onclick="rotateAdminApiKey()"><i class="fas fa-shield-alt"></i> API key Admin</button>
+            <button class="btn btn-edit" onclick="runSecurityScan()"><i class="fas fa-search"></i> Quét bảo mật</button>
+        </div>
+    </div>
+
+    <div class="main-content">
+        {% if maintenance_active %}
+        <div role="status" style="margin-bottom: 1.5rem; padding: 1rem; border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 10px; background: rgba(245, 158, 11, 0.12); color: #fbbf24; text-align: center; font-weight: 600;">
+            Đang Bảo Trì
+        </div>
+        {% endif %} {% if announcement %}
+        <div class="announcement-banner" role="status">{{ announcement }}</div>
+        {% endif %}
+        <div id="users-tab" class="tab-content active">
+            <h1 style="margin-bottom: 2rem;">Quản lý Người dùng</h1>
+            <div class="stats-grid" id="user-stats"></div>
+            <div class="table-tools"><input id="user-filter" type="search" placeholder="Lọc username hoặc email" oninput="filterTable('users-list', this.value)"><span id="users-updated" style="color: var(--text-muted); white-space: nowrap; align-self: center;"></span></div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Trạng thái</th>
+                        <th>Sử dụng (Ban7/Spam)</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+                <tbody id="users-list"></tbody>
+            </table>
+            <div id="users-pagination" class="pagination"></div>
+        </div>
+
+        <div id="keys-tab" class="tab-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h1>Quản lý Key</h1>
+                <button class="btn btn-add" onclick="openCreateKeyModal()"><i class="fas fa-plus"></i> Tạo Key mới</button>
+            </div>
+            <div class="table-tools"><input id="key-filter" type="search" placeholder="Lọc mã key hoặc tính năng" oninput="filterTable('keys-list', this.value)"></div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Mã Key</th>
+                        <th>Tính năng</th>
+                        <th>Thời hạn</th>
+                        <th>Trạng thái</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+                <tbody id="keys-list"></tbody>
+            </table>
+            <div id="keys-pagination" class="pagination"></div>
+        </div>
+    </div>
+
+    <script>
+        function filterTable(tableId, query) {
+            const normalized = query.toLowerCase().trim();
+            document.querySelectorAll(`#${tableId} tr`).forEach(row => {
+                row.style.display = !normalized || row.textContent.toLowerCase().includes(normalized) ? '' : 'none';
+            });
+        }
+
+        function renderPagination(elementId, pagination, loader) {
+            const element = document.getElementById(elementId);
+            if (!element || pagination.pages <= 1) {
+                if (element) element.innerHTML = '';
+                return;
+            }
+            element.innerHTML = `<button class="btn btn-edit" ${pagination.page <= 1 ? 'disabled' : ''}>‹</button> <span>Trang ${pagination.page}/${pagination.pages}</span> <button class="btn btn-edit" ${pagination.page >= pagination.pages ? 'disabled' : ''}>›</button>`;
+            const buttons = element.querySelectorAll('button');
+            buttons[0].onclick = () => loader(pagination.page - 1);
+            buttons[1].onclick = () => loader(pagination.page + 1);
+        }
+
+        async function loadAdminStats() {
+            try {
+                const response = await fetch('/api/admin/stats', {
+                    cache: 'no-store'
+                });
+                const data = await response.json();
+                if (!data.success || !data.stats) return;
+                const stats = document.getElementById('user-stats');
+                stats.querySelectorAll('.server-stat').forEach(card => card.remove());
+                stats.insertAdjacentHTML('beforeend', `
+                    <div class="stat-card server-stat"><h3>Ban 7 ngày</h3><p>${data.stats.total_ban7}</p></div>
+                    <div class="stat-card server-stat"><h3>Spam Log</h3><p>${data.stats.total_spam_log}</p></div>
+                    <div class="stat-card server-stat"><h3>Lượt truy cập hôm nay</h3><p>${data.stats.visits_today}</p></div>`);
+            } catch (error) {
+                console.warn('Không tải được thống kê:', error);
+            }
+        }
+
+        function downloadAdminFile(url) {
+            window.location.href = url;
+        }
+
+        async function showErrorLog() {
+            const response = await fetch('/api/admin/error-log');
+            const data = await response.json();
+            Swal.fire({
+                title: 'Nhật ký lỗi',
+                html: `<pre style="text-align:left;max-height:60vh;overflow:auto;white-space:pre-wrap">${escapeHtml(data.content || 'Chưa có lỗi')}</pre>`,
+                width: 800
+            });
+        }
+
+        async function showHistory() {
+            const response = await fetch('/api/admin/history');
+            const data = await response.json();
+            const content = (data.events || []).slice().reverse().map(event => `${event.timestamp} | ${event.username || 'guest'} | ${event.method} ${event.path}`).join('\n');
+            Swal.fire({
+                title: 'Lịch sử thao tác',
+                html: `<pre style="text-align:left;max-height:60vh;overflow:auto;white-space:pre-wrap">${escapeHtml(content || 'Chưa có dữ liệu')}</pre>`,
+                width: 800
+            });
+        }
+
+        function escapeHtml(value) {
+            return String(value).replace(/[&<>'"]/g, character => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[character]));
+        }
+
+        async function toggleMaintenance() {
+            const health = await fetch('/api/health').then(response => response.json());
+            const result = await fetch('/api/admin/maintenance', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    enabled: !health.maintenance
+                })
+            });
+            const data = await result.json();
+            Swal.fire('Bảo trì', data.maintenance ? 'Đã bật chế độ bảo trì' : 'Đã tắt chế độ bảo trì', 'success');
+            window.location.reload();
+        }
+
+        async function editSystemSettings() {
+            const response = await fetch('/api/admin/settings');
+            const data = await response.json();
+            const settings = data.settings || {};
+            const {
+                value: formValues
+            } = await Swal.fire({
+                title: 'Cấu hình thông báo',
+                html: '<input id="swal-maintenance-message" class="swal2-input" placeholder="Nội dung bảo trì">' +
+                    '<input id="swal-maintenance-end" type="datetime-local" class="swal2-input">' +
+                    '<textarea id="swal-announcement" class="swal2-textarea" placeholder="Thông báo hệ thống"></textarea>',
+                didOpen: () => {
+                    document.getElementById('swal-maintenance-message').value = settings.maintenance_message || '';
+                    document.getElementById('swal-maintenance-end').value = settings.maintenance_end || '';
+                    document.getElementById('swal-announcement').value = settings.announcement || '';
+                },
+                showCancelButton: true,
+                confirmButtonText: 'Lưu',
+                preConfirm: () => ({
+                    maintenance_message: document.getElementById('swal-maintenance-message').value,
+                    maintenance_end: document.getElementById('swal-maintenance-end').value,
+                    announcement: document.getElementById('swal-announcement').value
+                })
+            });
+            if (!formValues) return;
+            await fetch('/api/admin/settings', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(formValues)
+            });
+            Swal.fire('Đã lưu', 'Cấu hình thông báo đã được cập nhật.', 'success').then(() => window.location.reload());
+        }
+
+        function restoreBackup() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.txt,.json,application/json';
+            input.onchange = async() => {
+                if (!input.files.length || !confirm('Khôi phục sẽ ghi đè dữ liệu hiện tại. Tiếp tục?')) return;
+                const formData = new FormData();
+                formData.append('backup', input.files[0]);
+                const response = await fetch('/api/admin/restore', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+                Swal.fire(data.success ? 'Đã khôi phục' : 'Lỗi', data.message || data.error, data.success ? 'success' : 'error');
+            };
+            input.click();
+        }
+
+        async function showLoginHistory() {
+            const response = await fetch('/api/admin/login-history', {
+                cache: 'no-store'
+            });
+            const data = await response.json();
+            const content = (data.events || []).slice().reverse().map(item => `${item.at} | ${item.username} | ${item.ip}`).join('\n');
+            Swal.fire({
+                title: 'Lịch sử đăng nhập',
+                html: `<pre style="text-align:left;max-height:60vh;overflow:auto;white-space:pre-wrap">${escapeHtml(content || 'Chưa có dữ liệu')}</pre>`
+            });
+        }
+
+        async function showMetrics() {
+            const response = await fetch('/api/admin/metrics', {
+                cache: 'no-store'
+            });
+            const data = await response.json();
+            Swal.fire({
+                title: 'Server metrics',
+                html: `<p>CPU: ${data.cpu_percent}%</p><p>RAM: ${data.memory_percent}%</p><p>Disk: ${data.disk_percent}%</p><p>API lỗi: ${data.api_errors}</p><p>Latency: ${data.average_response_ms} ms</p>`
+            });
+        }
+
+        async function changeAdminPassword() {
+            const {
+                value: values
+            } = await Swal.fire({
+                title: 'Đổi mật khẩu Admin',
+                html: '<input id="old-admin-pass" type="password" class="swal2-input" placeholder="Mật khẩu hiện tại"><input id="new-admin-pass" type="password" class="swal2-input" placeholder="Mật khẩu mới">',
+                showCancelButton: true,
+                preConfirm: () => ({
+                    current_password: document.getElementById('old-admin-pass').value,
+                    new_password: document.getElementById('new-admin-pass').value
+                })
+            });
+            if (!values) return;
+            const response = await fetch('/api/admin/password', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(values)
+            });
+            const data = await response.json();
+            Swal.fire(data.success ? 'Đã đổi mật khẩu' : 'Lỗi', data.message || data.error, data.success ? 'success' : 'error');
+        }
+
+        async function revokeAdminSessions() {
+            if (!confirm('Đăng xuất tất cả phiên Admin?')) return;
+            const response = await fetch('/api/admin/sessions/revoke', {
+                method: 'POST'
+            });
+            const data = await response.json();
+            Swal.fire(data.success ? 'Đã thu hồi phiên' : 'Lỗi', data.message || data.error, data.success ? 'success' : 'error').then(() => {
+                if (data.success) window.location.href = '/admin/login';
+            });
+        }
+
+        async function rotateAdminApiKey() {
+            const response = await fetch('/api/admin/api-key', {
+                method: 'POST'
+            });
+            const data = await response.json();
+            if (data.success) Swal.fire({
+                title: 'API key mới',
+                text: data.api_key,
+                icon: 'success'
+            });
+            else Swal.fire('Lỗi', data.error, 'error');
+        }
+
+        async function runSecurityScan() {
+            const response = await fetch('/api/admin/security-scan', {
+                cache: 'no-store'
+            });
+            const data = await response.json();
+            const content = (data.findings || []).map(item => `${item.file}:${item.line} - ${item.message}`).join('\n');
+            Swal.fire({
+                title: 'Kết quả quét bảo mật',
+                html: `<pre style="text-align:left;white-space:pre-wrap">${escapeHtml(content || 'Không phát hiện giá trị nghi ngờ')}</pre>`
+            });
+        }
+
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            document.getElementById(tabId + '-tab').classList.add('active');
+            event.currentTarget.classList.add('active');
+
+            if (tabId === 'users') loadUsers();
+            if (tabId === 'keys') loadKeys();
+        }
+
+        let currentUsersPage = 1;
+        let currentKeysPage = 1;
+
+        async function loadUsers(page = currentUsersPage) {
+            try {
+                currentUsersPage = page;
+                const res = await fetch(`/api/admin/get_users?page=${page}&per_page=20`, {
+                    cache: 'no-store'
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    throw new Error(data.error || 'Không thể tải danh sách người dùng');
+                }
+                const list = document.getElementById('users-list');
+                list.innerHTML = '';
+
+                let total = 0,
+                    proCount = 0;
+
+                for (const username in data.users) {
+                    total++;
+                    const user = data.users[username];
+                    const usage = (data.usages || {})[username] || {
+                        ban7: 0,
+                        spam_log: 0,
+                        is_pro: false
+                    };
+                    const isPro = user.is_pro || usage.is_pro;
+                    if (isPro) proCount++;
+
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${username}</td>
+                        <td>${user.email}</td>
+                        <td><span class="badge ${isPro ? 'badge-pro' : 'badge-free'}">${isPro ? 'PRO' : 'FREE'}</span></td>
+                        <td>${usage.ban7 || 0} / ${usage.spam_log || 0}</td>
+                        <td>
+                            <button class="btn btn-edit" data-action="edit-user" data-username="${encodeURIComponent(username)}" data-email="${encodeURIComponent(user.email || '')}" data-notice="${encodeURIComponent(user.user_notice || '')}" data-is-pro="${isPro}" data-is-admin="${user.is_admin || false}" data-is-locked="${user.is_locked || false}"><i class="fas fa-edit"></i></button>
+                            <button class="btn btn-delete" data-action="delete-user" data-username="${encodeURIComponent(username)}"><i class="fas fa-trash"></i></button>
+                        </td>
+                    `;
+                    list.appendChild(tr);
+                }
+
+                document.getElementById('user-stats').innerHTML = `
+                    <div class="stat-card"><h3>Tổng User</h3><p>${total}</p></div>
+                    <div class="stat-card"><h3>User PRO</h3><p>${proCount}</p></div>
+                    <div class="stat-card"><h3>User FREE</h3><p>${total - proCount}</p></div>
+                `;
+                renderPagination('users-pagination', data.pagination, loadUsers);
+                document.getElementById('users-updated').textContent = `Cập nhật: ${new Date().toLocaleTimeString('vi-VN')}`;
+            } catch (error) {
+                document.getElementById('users-list').innerHTML = `<tr><td colspan="5" style="color:#f87171;text-align:center">${escapeHtml(error.message)}</td></tr>`;
+            }
+        }
+
+        async function loadKeys(page = currentKeysPage) {
+            currentKeysPage = page;
+            const res = await fetch(`/api/admin/get_keys?page=${page}&per_page=20`, {
+                cache: 'no-store'
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                document.getElementById('keys-list').innerHTML = `<tr><td colspan="5" style="color:#f87171;text-align:center">${escapeHtml(data.error || 'Không thể tải danh sách key')}</td></tr>`;
+                return;
+            }
+            if (data.success) {
+                const list = document.getElementById('keys-list');
+                list.innerHTML = '';
+
+                if (data.keys) {
+                    for (const code in data.keys) {
+                        const key = data.keys[code];
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td><code>${code}</code></td>
+                            <td>${key.tool_name === 'all' ? 'Tất cả' : key.tool_name}</td>
+                            <td>${key.is_lifetime ? 'Vĩnh viễn' : key.expiry}</td>
+                            <td>${key.disabled ? '<span style="color: #ef4444">Đã vô hiệu hóa</span>' : key.is_used ? '<span style="color: #ef4444">Đã dùng (' + escapeHtml(key.used_by || '') + ')</span>' : '<span style="color: #22c55e">Chưa dùng</span>'}</td>
+                            <td>
+                                <button class="btn btn-edit" data-action="edit-key" data-code="${encodeURIComponent(code)}" data-expiry="${encodeURIComponent(key.expiry || '')}"><i class="fas fa-clock"></i></button>
+                                <button class="btn btn-delete" data-action="delete-key" data-code="${encodeURIComponent(code)}"><i class="fas fa-trash"></i></button>
+                                <button class="btn btn-edit" data-action="key-history" data-code="${encodeURIComponent(code)}"><i class="fas fa-history"></i></button>
+                                ${key.disabled ? `<button class="btn btn-edit" data-action="reactivate-key" data-code="${encodeURIComponent(code)}"><i class="fas fa-undo"></i></button>` : ''}
+                            </td>
+                        `;
+                        list.appendChild(tr);
+                    }
+                }
+                renderPagination('keys-pagination', data.pagination, loadKeys);
+            }
+        }
+
+        async function editUser(username, email, isPro, isAdmin, isLocked, notice) {
+            const { value: formValues } = await Swal.fire({
+                title: 'Chỉnh sửa User: ' + username,
+                html: `
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input id="swal-email" class="swal2-input" value="${email}">
+                    </div>
+                    <div class="form-group">
+                        <label>Đổi mật khẩu (để trống nếu không đổi)</label>
+                        <input id="swal-pass" type="password" class="swal2-input" placeholder="Mật khẩu mới">
+                    </div>
+                    <div class="form-group">
+                        <label>Gói tài khoản</label>
+                        <select id="swal-pro" class="swal2-input">
+                            <option value="false" ${!isPro ? 'selected' : ''}>FREE</option>
+                            <option value="true" ${isPro ? 'selected' : ''}>PRO</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><input id="swal-admin" type="checkbox" ${isAdmin ? 'checked' : ''}> Quyền Admin</label>
+                    </div>
+                    <div class="form-group">
+                        <label><input id="swal-locked" type="checkbox" ${isLocked ? 'checked' : ''}> Khóa tài khoản</label>
+                    </div>
+                    <div class="form-group">
+                        <label>Thông báo riêng</label>
+                        <input id="swal-notice" class="swal2-input" value="${escapeHtml(notice || '')}">
+                    </div>
+                `,
+                focusConfirm: false,
+                preConfirm: () => {
+                    return {
+                        email: document.getElementById('swal-email').value,
+                        password: document.getElementById('swal-pass').value,
+                        is_pro: document.getElementById('swal-pro').value === 'true',
+                        is_admin: document.getElementById('swal-admin').checked,
+                        is_locked: document.getElementById('swal-locked').checked,
+                        user_notice: document.getElementById('swal-notice').value
+                    }
+                }
+            });
+
+            if (formValues) {
+                const res = await fetch('/api/admin/update_user', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        username: username,
+                        new_data: {
+                            email: formValues.email,
+                            is_pro: formValues.is_pro,
+                            is_admin: formValues.is_admin,
+                            is_locked: formValues.is_locked,
+                            user_notice: formValues.user_notice
+                        },
+                        new_password: formValues.password || null
+                    })
+                });
+                const result = await res.json();
+                if(result.success) {
+                    Swal.fire('Thành công', result.message, 'success');
+                    loadUsers();
+                }
+            }
+        }
+
+        async function deleteUser(username) {
+            if (confirm('Xác nhận xóa người dùng ' + username + '?')) {
+                const res = await fetch('/api/admin/delete_user', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username: username})
+                });
+                const result = await res.json();
+                if(result.success) {
+                    Swal.fire('Đã xóa', result.message, 'success');
+                    loadUsers();
+                }
+            }
+        }
+
+        async function openCreateKeyModal() {
+            const { value: formValues } = await Swal.fire({
+                title: 'Tạo Key mới',
+                html: `
+                    <div class="form-group">
+                        <label>Áp dụng cho tính năng</label>
+                        <select id="key-tool" class="swal2-input">
+                            <option value="ban7">Ban 7 Ngày</option>
+                            <option value="spam_log">Spam Log</option>
+                            <option value="all">Tất cả tính năng</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Thời hạn</label>
+                        <select id="key-type" class="swal2-input" onchange="document.getElementById('key-expiry-wrap').style.display = this.value === 'temp' ? 'block' : 'none'">
+                            <option value="life">Vĩnh viễn (Lifetime)</option>
+                            <option value="temp">Có thời hạn</option>
+                        </select>
+                    </div>
+                    <div id="key-expiry-wrap" style="display: none">
+                        <div class="form-group">
+                            <label>Ngày hết hạn (YYYY-MM-DD HH:MM:SS)</label>
+                            <input id="key-expiry" class="swal2-input" placeholder="2026-12-31 23:59:59">
+                        </div>
+                    </div>
+                `,
+                preConfirm: () => {
+                    return {
+                        tool_name: document.getElementById('key-tool').value,
+                        is_lifetime: document.getElementById('key-type').value === 'life',
+                        expiry: document.getElementById('key-expiry').value
+                    }
+                }
+            });
+
+            if (formValues) {
+                const res = await fetch('/api/admin/create_key', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(formValues)
+                });
+                const result = await res.json();
+                if(result.success) {
+                    Swal.fire('Đã tạo Key', result.key, 'success');
+                    loadKeys();
+                }
+            }
+        }
+
+        window.editKey = async function editKey(code, currentExpiry) {
+            const { value: expiry } = await Swal.fire({
+                title: 'Gia hạn Key',
+                input: 'text',
+                inputValue: currentExpiry || '',
+                inputPlaceholder: 'YYYY-MM-DD HH:MM:SS',
+                showCancelButton: true,
+                confirmButtonText: 'Lưu',
+                cancelButtonText: 'Hủy',
+                inputValidator: value => value.trim() ? undefined : 'Vui lòng nhập thời hạn'
+            });
+            if (expiry === undefined) return;
+
+            const response = await fetch('/api/admin/update_key', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({key_code: code, new_data: {expiry: expiry.trim(), is_lifetime: false}})
+            });
+            const result = await response.json();
+            if (result.success) {
+                Swal.fire('Thành công', result.message, 'success');
+                loadKeys();
+            } else {
+                Swal.fire('Lỗi', result.error || 'Không thể cập nhật key', 'error');
+            }
+        }
+
+        async function deleteKey(code) {
+            if (confirm('Xóa key ' + code + '?')) {
+                const res = await fetch('/api/admin/delete_key', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({key_code: code})
+                });
+                const result = await res.json();
+                if(result.success) {
+                    Swal.fire('Đã xóa', result.message, 'success');
+                    loadKeys();
+                }
+            }
+        }
+
+        async function showKeyHistory(code) {
+            const response = await fetch(`/api/admin/key/${encodeURIComponent(code)}/history`, {cache: 'no-store'});
+            const data = await response.json();
+            const history = (data.history || []).map(item => `${item.at || ''} | ${item.action || ''} | ${item.by || ''}`).join('\n');
+            Swal.fire({title: `Lịch sử ${code}`, html: `<pre style="text-align:left;white-space:pre-wrap">${escapeHtml(history || 'Chưa có lịch sử')}</pre>`});
+        }
+
+        async function logout() {
+            window.location.href = '/admin/login';
+        }
+
+        document.addEventListener('click', event => {
+            const button = event.target.closest('[data-action]');
+            if (!button) return;
+            const decode = value => decodeURIComponent(value || '');
+            if (button.dataset.action === 'edit-user') {
+                editUser(decode(button.dataset.username), decode(button.dataset.email), button.dataset.isPro === 'true', button.dataset.isAdmin === 'true', button.dataset.isLocked === 'true', decode(button.dataset.notice));
+            } else if (button.dataset.action === 'delete-user') {
+                deleteUser(decode(button.dataset.username));
+            } else if (button.dataset.action === 'edit-key') {
+                editKey(decode(button.dataset.code), decode(button.dataset.expiry));
+            } else if (button.dataset.action === 'delete-key') {
+                deleteKey(decode(button.dataset.code));
+            } else if (button.dataset.action === 'key-history') {
+                showKeyHistory(decode(button.dataset.code));
+            } else if (button.dataset.action === 'reactivate-key') {
+                const code = decode(button.dataset.code);
+                fetch(`/api/admin/key/${encodeURIComponent(code)}/reactivate`, {method: 'POST'})
+                    .then(response => response.json())
+                    .then(data => Swal.fire(data.success ? 'Đã kích hoạt lại' : 'Lỗi', data.message || data.error, data.success ? 'success' : 'error').then(() => data.success && loadKeys()))
+                    .catch(error => Swal.fire('Lỗi', error.message, 'error'));
+            }
+        });
+
+        loadUsers().catch(error => console.warn('Không tải được người dùng:', error));
+        loadAdminStats();
+        const dashboardRefreshInterval = 5 * 60 * 1000;
+        setInterval(() => {
+            loadUsers(currentUsersPage).catch(error => console.warn('Không cập nhật được người dùng:', error));
+            loadKeys(currentKeysPage).catch(error => console.warn('Không cập nhật được key:', error));
+            loadAdminStats();
+        }, dashboardRefreshInterval);
+    </script>
+</body>
+
+</html>
