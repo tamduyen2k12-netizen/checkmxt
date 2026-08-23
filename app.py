@@ -86,7 +86,8 @@ def before_request():
             if request.path.startswith('/api/'):
                 return jsonify({'success': False, 'error': 'Phiên Admin đã bị thu hồi'}), 401
             return redirect('/admin/login')
-    if request.method in {'POST', 'PUT', 'PATCH', 'DELETE'} and request.path not in {'/api/login', '/api/register'} and not request_has_valid_csrf():
+    csrf_exempt_paths = {'/api/login', '/api/register', '/admin/login', '/api/admin/login'}
+    if request.method in {'POST', 'PUT', 'PATCH', 'DELETE'} and request.path not in csrf_exempt_paths and not request_has_valid_csrf():
         return jsonify({'success': False, 'error': 'CSRF token không hợp lệ hoặc đã hết hạn'}), 403
     maintenance_exempt = (
         request.path.startswith('/api/admin/')
