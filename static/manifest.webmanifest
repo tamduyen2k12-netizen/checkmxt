@@ -1,0 +1,10 @@
+{
+    "name": "CheckMXT Free Fire Tools",
+    "short_name": "CheckMXT",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#070a10",
+    "theme_color": "#7c5cfc",
+    "lang": "vi",
+    "icons": []
+}
